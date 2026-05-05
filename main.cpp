@@ -11,6 +11,7 @@ private:
 public:
     MaxHeap() : size(0) {}
 
+    // Insert a number into the heap
     void insert(int value) {
         if (size >= 100) {
             cout << "Heap is full.\n";
@@ -27,13 +28,14 @@ public:
         }
     }
 
+    // Remove and print the max value
     bool removeMax() {
         if (size == 0) {
             cout << "Heap is empty.\n";
             return false;
         }
 
-        cout << heap[1] << " ";  // output largest
+        cout << heap[1];  // print largest
 
         heap[1] = heap[size--];  // move last to root
         bubbleDown(1);
@@ -41,12 +43,22 @@ public:
         return true;
     }
 
+    // Remove all values (largest to smallest)
     void removeAll() {
-        while (size > 0)
+        if (size == 0) {
+            cout << "Heap is empty.\n";
+            return;
+        }
+
+        while (size > 0) {
+            cout << heap[1] << " ";
             removeMax();
+            cout << " ";
+        }
         cout << endl;
     }
 
+    // Bubble down helper
     void bubbleDown(int index) {
         while (index * 2 <= size) {
             int left = index * 2;
@@ -65,50 +77,73 @@ public:
         }
     }
 
+    // Print heap sideways
     void printTree(int index = 1, int depth = 0) {
         if (index > size) return;
 
-        // Right child first
         printTree(index * 2 + 1, depth + 1);
 
-        // Print current node
         for (int i = 0; i < depth; i++) cout << "\t";
         cout << heap[index] << endl;
 
-        // Left child
         printTree(index * 2, depth + 1);
     }
 };
 
 int main() {
     MaxHeap heap;
-    string choice;
+    int option = 0;
 
-    cout << "Enter 'file' to load numbers from a file, or 'manual' to type numbers: ";
-    cin >> choice;
+    while (option != 6) {
+        cout << "1. Insert a number\n";
+        cout << "2. Load numbers from file\n";
+        cout << "3. Remove max\n";
+        cout << "4. Remove all\n";
+        cout << "5. Print heap\n";
+        cout << "6. Quit\n";
+        cin >> option;
 
-    if (choice == "file") {
-        string filename;
-        cout << "Enter filename: ";
-        cin >> filename;
+        if (option == 1) {
+            int value;
+            cout << "Enter number to insert: ";
+            cin >> value;
+            heap.insert(value);
+        }
+        else if (option == 2) {
+            string filename;
+            cout << "Enter filename: ";
+            cin >> filename;
 
-        ifstream file(filename);
-        int num;
-        while (file >> num)
-            heap.insert(num);
-
-    } else {
-        cout << "Enter numbers (end with -1): ";
-        int num;
-        while (cin >> num && num != -1)
-            heap.insert(num);
+            ifstream file(filename);
+            if (!file) {
+                cout << "Could not open file.\n";
+            } else {
+                int num;
+                while (file >> num)
+                    heap.insert(num);
+                cout << "File loaded successfully.\n";
+            }
+        }
+        else if (option == 3) {
+            cout << "Removed max: ";
+            if (heap.removeMax())
+                cout << endl;
+        }
+        else if (option == 4) {
+            cout << "Removing all (largest to smallest): ";
+            heap.removeAll();
+        }
+        else if (option == 5) {
+            cout << "\nHeap structure:\n";
+            heap.printTree();
+        }
+        else if (option == 6) {
+            cout << "Goodbye!\n";
+        }
+        else {
+            cout << "Invalid option.\n";
+        }
     }
-
-    cout << "\nHeap structure:\n";
-    heap.printTree();
-
-    cout << "\nRemoving all values (largest to smallest):\n";
-    heap.removeAll();
 
     return 0;
 }
